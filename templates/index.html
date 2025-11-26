@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Eco Lens – Material & Sustainability Detector</title>
+
+  <style>
+    /* Reset and base */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: #e6f0f3;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #2a2d34;
+      line-height: 1.5;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    body.dark-mode {
+      background: #121212;
+      color: #ddd;
+    }
+
+    .container {
+      background: #fff;
+      width: 100%;
+      max-width: 460px;
+      padding: 30px 28px 40px;
+      border-radius: 18px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+      text-align: center;
+      transition: background-color 0.3s ease, box-shadow 0.3s ease, color 0.3s ease;
+      color: inherit;
+    }
+
+    body.dark-mode .container {
+      background: #1e1e1e;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
+      color: #ddd;
+    }
+
+    .container:hover {
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+    }
+
+    body.dark-mode .container:hover {
+      box-shadow: 0 20px 60px rgba(255, 255, 255, 0.1);
+    }
+
+    h1, h2 {
+      font-weight: 700;
+      color: inherit;
+    }
+
+    h2 {
+      font-size: 1.9rem;
+      margin-bottom: 6px;
+      color: inherit;
+    }
+
+    p.description {
+      font-weight: 500;
+      font-size: 1rem;
+      color: #5a626b;
+      margin-bottom: 24px;
+      transition: color 0.3s ease;
+    }
+
+    body.dark-mode p.description {
+      color: #bbb;
+    }
+
+    /* Dark Mode Toggle Button */
+    #dark-mode-toggle {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: #2c8c66;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.25s ease;
+      z-index: 1000;
+    }
+
+    #dark-mode-toggle:hover,
+    #dark-mode-toggle:focus {
+      background-color: #256d52;
+      outline: none;
+    }
+
+    /* Custom file input styles */
+    #image-upload {
+      display: none;
+    }
+
+    label[for="image-upload"] {
+      display: inline-block;
+      background-color: #2c8c66;
+      color: white;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.25s ease;
+      user-select: none;
+    }
+
+    label[for="image-upload"]:hover,
+    label[for="image-upload"]:focus {
+      background-color: #256d52;
+      outline: none;
+    }
+
+    body.dark-mode label[for="image-upload"] {
+      background-color: #3a9a7a;
+    }
+
+    body.dark-mode label[for="image-upload"]:hover,
+    body.dark-mode label[for="image-upload"]:focus {
+      background-color: #2d7a5e;
+    }
+
+    /* Show chosen file name */
+    #file-name {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      color: #4a4a4a;
+      min-height: 1.2em;
+      font-style: italic;
+      user-select: none;
+      transition: color 0.3s ease;
+    }
+
+    body.dark-mode #file-name {
+      color: #ccc;
+    }
+
+    /* Preview Image */
+    .preview-img {
+      margin-top: 18px;
+      width: 100%;
+      max-height: 270px;
+      object-fit: contain;
+      border-radius: 14px;
+      border: 2px solid #d1dfe5;
+      opacity: 0;
+      transition: opacity 0.4s ease, border-color 0.3s ease;
+      display: block;
+    }
+
+    body.dark-mode .preview-img {
+      border-color: #4a6e5e;
+    }
+
+    .preview-img.visible {
+      opacity: 1;
+    }
+
+    /* Analyze Button */
+    button#analyze-btn {
+      margin-top: 28px;
+      background-color: #2c8c66;
+      color: white;
+      border: none;
+      padding: 14px 32px;
+      font-size: 1.1rem;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: background-color 0.25s ease;
+      width: 100%;
+      user-select: none;
+      box-shadow: 0 4px 10px rgba(44, 140, 102, 0.4);
+    }
+
+    button#analyze-btn:disabled {
+      background-color: #94c7a8;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    button#analyze-btn:hover:not(:disabled),
+    button#analyze-btn:focus:not(:disabled) {
+      background-color: #256d52;
+      outline: none;
+      box-shadow: 0 6px 15px rgba(37, 109, 82, 0.6);
+    }
+
+    body.dark-mode button#analyze-btn {
+      background-color: #3a9a7a;
+      box-shadow: 0 4px 10px rgba(58, 154, 122, 0.5);
+    }
+
+    body.dark-mode button#analyze-btn:disabled {
+      background-color: #6b9f8b;
+    }
+
+    body.dark-mode button#analyze-btn:hover:not(:disabled),
+    body.dark-mode button#analyze-btn:focus:not(:disabled) {
+      background-color: #2d7a5e;
+      box-shadow: 0 6px 15px rgba(45, 122, 94, 0.7);
+    }
+
+    /* Loading spinner */
+    #loading {
+      display: none;
+      margin-top: 24px;
+      font-weight: 600;
+      color: #2c8c66;
+      font-size: 1.1rem;
+      position: relative;
+      padding-left: 36px;
+      transition: color 0.3s ease;
+    }
+
+    body.dark-mode #loading {
+      color: #8fbc8f;
+    }
+
+    #loading::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border: 3px solid #2c8c66;
+      border-top: 3px solid transparent;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      transition: border-color 0.3s ease;
+    }
+
+    body.dark-mode #loading::before {
+      border-color: #8fbc8f;
+      border-top-color: transparent;
+    }
+
+    @keyframes spin {
+      to {
+        transform: translateY(-50%) rotate(360deg);
+      }
+    }
+
+    /* Result Card */
+    .result-card {
+      margin-top: 30px;
+      background: #f7fbfc;
+      border-radius: 14px;
+      padding: 22px 24px;
+      text-align: left;
+      display: none;
+      box-shadow: inset 0 0 8px #d9edea;
+      font-size: 1rem;
+      color: #222;
+      line-height: 1.4;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    body.dark-mode .result-card {
+      background: #2a2a2a;
+      box-shadow: inset 0 0 8px #4a6e5e;
+      color: #ccc;
+    }
+
+    .result-card p {
+      margin: 10px 0;
+    }
+
+    .result-card .eco-score {
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: #2c8c66;
+      margin-top: 14px;
+      text-align: center;
+      transition: color 0.3s ease;
+    }
+
+    body.dark-mode .result-card .eco-score {
+      color: #8fbc8f;
+    }
+
+    .result-card .label {
+      font-weight: 700;
+      color: #3c504a;
+      user-select: none;
+      transition: color 0.3s ease;
+    }
+
+    body.dark-mode .result-card .label {
+      color: #a0d3b0;
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .container {
+        margin: 16px;
+        padding: 24px 20px 36px;
+        width: auto;
+      }
+
+      button#analyze-btn {
+        font-size: 1rem;
+        padding: 12px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <button id="dark-mode-toggle" aria-pressed="false" aria-label="Toggle dark mode">Dark Mode</button>
+
+  <main class="container" role="main" aria-labelledby="pageTitle">
+    <h1 id="pageTitle">Eco Lens</h1>
+    <p class="description">Upload any bottle or product to detect material, brand and eco-score</p>
+
+    <label for="image-upload" tabindex="0">Choose Image</label>
+    <input type="file" id="image-upload" accept="image/*" aria-describedby="file-name" />
+
+    <div id="file-name" aria-live="polite" aria-atomic="true"></div>
+
+    <img id="preview" class="preview-img" alt="Preview of selected image" />
+
+    <button id="analyze-btn" disabled>Analyze</button>
+
+    <div id="loading" role="status" aria-live="polite" aria-atomic="true">Analyzing image… Please wait</div>
+
+    <section id="result" class="result-card" aria-live="polite" aria-atomic="true"></section>
+  </main>
+
+  <script>
+    const fileInput = document.getElementById("image-upload");
+    const preview = document.getElementById("preview");
+    const analyzeBtn = document.getElementById("analyze-btn");
+    const loading = document.getElementById("loading");
+    const result = document.getElementById("result");
+    const fileNameDisplay = document.getElementById("file-name");
+    const darkModeToggle = document.getElementById("dark-mode-toggle");
+
+    // Show file name and preview
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        fileNameDisplay.textContent = file.name;
+        preview.src = URL.createObjectURL(file);
+        preview.classList.add("visible");
+        analyzeBtn.disabled = false;
+        result.style.display = "none";
+      } else {
+        fileNameDisplay.textContent = "";
+        preview.src = "";
+        preview.classList.remove("visible");
+        analyzeBtn.disabled = true;
+      }
+    });
+
+    analyzeBtn.addEventListener("click", async () => {
+      if (!fileInput.files.length) {
+        alert("Please upload an image first.");
+        return;
+      }
+
+      analyzeBtn.disabled = true;
+      loading.style.display = "block";
+      result.style.display = "none";
+
+      const formData = new FormData();
+      formData.append("image", fileInput.files[0]);
+
+      try {
+        const response = await fetch("/predict", {
+          method: "POST",
+          body: formData,
+        });
+
+        const text = await response.text();
+        loading.style.display = "none";
+        analyzeBtn.disabled = false;
+
+        try {
+          const json = JSON.parse(text);
+          result.style.display = "block";
+          result.innerHTML = `
+            <p><span class="label">Material:</span> ${json.material}</p>
+            <p><span class="label">Company:</span> ${json.company}</p>
+            <p><span class="label">Sustainability:</span><br>${json.sustainability_paragraph}</p>
+            <p class="eco-score">Eco Score: ${json.eco_score}/100</p>
+          `;
+        } catch {
+          result.style.display = "block";
+          result.innerHTML = "<p style='color:red'>Invalid response from server.</p>";
+        }
+      } catch (err) {
+        loading.style.display = "none";
+        analyzeBtn.disabled = false;
+        result.style.display = "block";
+        result.innerHTML = `<p style="color:red">Network or server error: ${err.message}</p>`;
+      }
+    });
+
+    // Dark mode toggle logic
+    darkModeToggle.addEventListener("click", () => {
+      document.body.classList.toggle("dark-mode");
+      const isDark = document.body.classList.contains("dark-mode");
+      darkModeToggle.textContent = isDark ? "Light Mode" : "Dark Mode";
+      darkModeToggle.setAttribute("aria-pressed", isDark.toString());
+    });
+  </script>
+</body>
+</html>
